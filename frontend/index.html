@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RecoverX — Recover Smarter. Train Harder.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* ---------- Reset & base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #0a0a0f;
+    color: #ffffff;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface-2: #16161f;
+    --green: #00e5a0;
+    --orange: #ff6b35;
+    --purple: #8b5cf6;
+    --text: #ffffff;
+    --muted: #888899;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --radius-card: 16px;
+    --radius-pill: 100px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---------- Scroll progress bar ---------- */
+  #scroll-progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), #00ffb8);
+    box-shadow: 0 0 8px rgba(0, 229, 160, 0.6);
+    z-index: 100;
+    transition: width 0.05s linear;
+  }
+
+  /* ---------- Navbar ---------- */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    padding: 18px 0;
+    transition: background-color 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
+    border-bottom: 1px solid transparent;
+  }
+  .navbar.scrolled {
+    background: rgba(10, 10, 15, 0.72);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border-bottom-color: var(--border);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .logo .x {
+    color: var(--green);
+    margin-left: 1px;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-links a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0; bottom: -6px;
+    width: 0;
+    height: 2px;
+    background: var(--green);
+    transition: width 0.2s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 22px;
+    border-radius: var(--radius-pill);
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--green);
+    color: #062018;
+    position: relative;
+    isolation: isolate;
+  }
+  .btn-primary:hover { transform: translateY(-1px); background: #00ffb4; }
+  .btn-primary.pulse::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.55);
+    animation: pulse-ring 2.2s cubic-bezier(0.66, 0, 0.34, 1) infinite;
+    z-index: -1;
+  }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.55); }
+    70%  { box-shadow: 0 0 0 18px rgba(0, 229, 160, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0); }
+  }
+  .btn-outline {
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    background: rgba(255,255,255,0.02);
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.06); transform: translateY(-1px); }
+  .btn-lg { padding: 16px 28px; font-size: 15px; }
+
+  .nav-toggle { display: none; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    padding: 80px 0 100px;
+    overflow: hidden;
+  }
+  .blobs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .blob {
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.45;
+    will-change: transform;
+  }
+  .blob.green  { background: var(--green);  top: -80px;  left: -100px;  animation: float1 12s ease-in-out infinite; }
+  .blob.orange { background: var(--orange); top: 120px;  right: -120px; animation: float2 10s ease-in-out infinite; opacity: 0.35; }
+  .blob.purple { background: var(--purple); bottom: -160px; left: 30%; animation: float3 14s ease-in-out infinite; opacity: 0.30; }
+  @keyframes float1 {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50%      { transform: translate(40px, 60px) scale(1.06); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50%      { transform: translate(-50px, 30px) scale(1.08); }
+  }
+  @keyframes float3 {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50%      { transform: translate(60px, -40px) scale(0.95); }
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 880px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: rgba(255,255,255,0.02);
+    margin-bottom: 28px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .eyebrow .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  h1.hero-title {
+    font-size: clamp(40px, 7vw, 84px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+  h1.hero-title .green { color: var(--green); }
+  .hero-sub {
+    font-size: clamp(16px, 1.6vw, 19px);
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 36px;
+    text-wrap: pretty;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 56px;
+  }
+
+  .stat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--radius-pill);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  .stat-pill .num {
+    font-weight: 700;
+    color: var(--green);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-pill .label {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ---------- Section base ---------- */
+  section { padding: 100px 0; position: relative; }
+  .section-head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 56px;
+  }
+  .section-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 14px;
+  }
+  h2.section-title {
+    font-size: clamp(32px, 4.5vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .section-sub {
+    font-size: 17px;
+    color: var(--muted);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* ---------- How it works ---------- */
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 32px;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .feature-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-4px);
+  }
+  .icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(0, 229, 160, 0.10);
+    border: 1px solid rgba(0, 229, 160, 0.20);
+    color: var(--green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .icon-box svg { width: 26px; height: 26px; }
+  .feature-card h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  .feature-card p {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* ---------- Injury grid ---------- */
+  .injury-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .injury-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .injury-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border-radius: inherit;
+    background: radial-gradient(400px circle at var(--mx,50%) var(--my,0%), rgba(0, 229, 160, 0.16), transparent 50%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  .injury-card:hover::before { opacity: 1; }
+  .injury-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 229, 160, 0.35);
+    box-shadow: 0 20px 40px -20px rgba(0, 229, 160, 0.25);
+  }
+  .injury-emoji {
+    font-size: 36px;
+    margin-bottom: 18px;
+    display: block;
+    line-height: 1;
+  }
+  .injury-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .injury-card h3 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .duration-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    background: rgba(0, 229, 160, 0.10);
+    border: 1px solid rgba(0, 229, 160, 0.25);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+  .injury-card p {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0 0 18px;
+    line-height: 1.55;
+  }
+  .injury-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .injury-meta .phases { color: var(--text); font-weight: 500; }
+  .injury-meta .arrow { color: var(--green); transition: transform 0.2s; }
+  .injury-card:hover .arrow { transform: translateX(4px); }
+
+  /* ---------- Trainer grid ---------- */
+  .muscle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .muscle-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 32px 24px;
+    text-align: center;
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+  }
+  .muscle-tile:hover {
+    transform: scale(1.03);
+    border-color: rgba(255, 107, 53, 0.5);
+    background: rgba(255, 107, 53, 0.04);
+  }
+  .muscle-emoji {
+    font-size: 44px;
+    display: block;
+    margin-bottom: 14px;
+    line-height: 1;
+  }
+  .muscle-tile h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .muscle-tile .count {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- Testimonials ---------- */
+  .testimonials-section { background: linear-gradient(180deg, transparent, rgba(255,255,255,0.015), transparent); }
+  .testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .testimonial-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 32px;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .testimonial-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+  .stars {
+    display: inline-flex;
+    gap: 2px;
+    color: #ffc857;
+    margin-bottom: 16px;
+    font-size: 16px;
+  }
+  .testimonial-card blockquote {
+    font-size: 16px;
+    line-height: 1.6;
+    font-style: italic;
+    color: #d8d8e0;
+    margin: 0 0 20px;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green), #0e7c5b);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #062018;
+  }
+  .testimonial-author .name {
+    font-weight: 700;
+    font-size: 15px;
+    display: block;
+  }
+  .testimonial-author .role {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- Contact ---------- */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .contact-left h2 {
+    font-size: clamp(32px, 4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    margin: 0 0 16px;
+  }
+  .contact-left p.lead {
+    font-size: 16px;
+    color: var(--muted);
+    margin: 0 0 32px;
+  }
+  .feature-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .feature-list .ico {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: rgba(0, 229, 160, 0.08);
+    border: 1px solid rgba(0, 229, 160, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .feature-list .ft-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin: 0 0 2px;
+    display: block;
+  }
+  .feature-list .ft-desc {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 36px;
+  }
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    transition: border-color 0.2s, background-color 0.2s;
+    outline: none;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--green);
+    background: rgba(0, 229, 160, 0.04);
+  }
+  .field textarea { resize: vertical; min-height: 110px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .submit-btn {
+    width: 100%;
+    background: var(--green);
+    color: #062018;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 14px;
+    border-radius: var(--radius-pill);
+    transition: transform 0.15s, background-color 0.2s;
+    margin-top: 8px;
+  }
+  .submit-btn:hover { transform: translateY(-1px); background: #00ffb4; }
+  .form-success {
+    background: rgba(0, 229, 160, 0.10);
+    border: 1px solid rgba(0, 229, 160, 0.25);
+    color: var(--green);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .form-success.show { display: block; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    background: #080808;
+    border-top: 1px solid var(--border);
+    padding: 36px 0;
+    margin-top: 40px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+    margin: 0; padding: 0;
+  }
+  .footer-links a { font-size: 14px; color: var(--muted); transition: color 0.2s; }
+  .footer-links a:hover { color: var(--text); }
+  .copyright { font-size: 13px; color: var(--muted); }
+
+  /* ---------- Reveal on scroll ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* stagger via index */
+  .reveal[data-i="1"] { transition-delay: 0.06s; }
+  .reveal[data-i="2"] { transition-delay: 0.12s; }
+  .reveal[data-i="3"] { transition-delay: 0.18s; }
+  .reveal[data-i="4"] { transition-delay: 0.24s; }
+  .reveal[data-i="5"] { transition-delay: 0.30s; }
+  .reveal[data-i="6"] { transition-delay: 0.36s; }
+  .reveal[data-i="7"] { transition-delay: 0.42s; }
+  .reveal[data-i="8"] { transition-delay: 0.48s; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .contact-grid { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-toggle {
+      display: inline-flex;
+      width: 40px; height: 40px;
+      align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .how-grid,
+    .injury-grid { grid-template-columns: 1fr; }
+    .muscle-grid { grid-template-columns: repeat(2, 1fr); }
+    .testimonial-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    section { padding: 72px 0; }
+    .hero { padding: 56px 0 80px; }
+    .footer-inner { flex-direction: column; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px 22px; }
+    .stat-pills { gap: 8px; }
+    .stat-pill { padding: 10px 14px; }
+  }
+  @media (max-width: 480px) {
+    .muscle-grid { grid-template-columns: 1fr 1fr; }
+    .blob { width: 320px; height: 320px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .btn-primary.pulse::before { animation: none !important; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
+  /* ---------- Hero ECG heartbeat line ---------- */
+  .hero-ecg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 80px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0; /* same layer as .blobs; placed after .blobs in DOM so it paints on top, but still below .hero-inner (z-index:1) */
+  }
+  .hero-ecg svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 6px rgba(0, 229, 160, 0.85))
+            drop-shadow(0 0 14px rgba(0, 229, 160, 0.45));
+  }
+  .hero-ecg path {
+    fill: none;
+    stroke: #00e5a0;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ecg-draw 2.8s linear infinite;
+  }
+  @keyframes ecg-draw {
+    0%   { stroke-dashoffset: 1; opacity: 1; }
+    70%  { stroke-dashoffset: 0; opacity: 1; }
+    88%  { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-ecg { opacity: 0; }
+    .hero-ecg path { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scroll-progress"></div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="#" class="logo" aria-label="RecoverX home">Recover<span class="x">X</span></a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#rehab">Rehab</a></li>
+        <li><a href="#train">Train</a></li>
+        <li><a href="#progress">Progress</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <a href="#contact" class="btn btn-primary pulse">Start Now</a>
+    <button class="nav-toggle" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="blobs" aria-hidden="true">
+    <div class="blob green"></div>
+    <div class="blob orange"></div>
+    <div class="blob purple"></div>
+  </div>
+  <div class="hero-ecg" aria-hidden="true">
+    <svg viewBox="0 0 1400 80" preserveAspectRatio="none">
+      <path pathLength="1" d="M 0,40 L 100,40 L 110,15 L 120,65 L 130,15 L 140,40 L 233,40 L 333,40 L 343,15 L 353,65 L 363,15 L 373,40 L 466,40 L 566,40 L 576,15 L 586,65 L 596,15 L 606,40 L 700,40 L 800,40 L 810,15 L 820,65 L 830,15 L 840,40 L 933,40 L 1033,40 L 1043,15 L 1053,65 L 1063,15 L 1073,40 L 1166,40 L 1266,40 L 1276,15 L 1286,65 L 1296,15 L 1306,40 L 1400,40" />
+    </svg>
+  </div>
+  <div class="container hero-inner">
+    <div class="eyebrow reveal"><span class="dot"></span> Rehab &amp; Training, in one app</div>
+    <h1 class="hero-title reveal" data-i="1">
+      Recover Smarter.<br />
+      <span class="green">Train Harder.</span>
+    </h1>
+    <p class="hero-sub reveal" data-i="2">Structured rehab programs and gym workouts in one app. Phase-based recovery, muscle-group training, and progress tracking — built for athletes and patients.</p>
+    <div class="hero-ctas reveal" data-i="3">
+      <a href="#rehab" class="btn btn-primary btn-lg">Start Rehab →</a>
+      <a href="#train" class="btn btn-outline btn-lg">Start Training →</a>
+    </div>
+    <div class="stat-pills reveal" data-i="4">
+      <div class="stat-pill"><span class="num" data-count="6">0</span><span class="label">Injury Programs</span></div>
+      <div class="stat-pill"><span class="num" data-count="9">0</span><span class="label">Muscle Groups</span></div>
+      <div class="stat-pill"><span class="num" data-count="30" data-suffix="+">0</span><span class="label">Exercises</span></div>
+      <div class="stat-pill"><span class="num" data-count="4">0</span><span class="label">Recovery Phases</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">How it works</div>
+      <h2 class="section-title">Everything in one app</h2>
+      <p class="section-sub">Whether you're rebuilding after surgery or training for a PR, RecoverX gives you the structure to get there safely.</p>
+    </div>
+    <div class="how-grid">
+      <article class="feature-card reveal" data-i="1">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8"/></svg>
+        </div>
+        <h3>Rehab Mode</h3>
+        <p>Injury recovery with phase-based programs — from acute care to return-to-sport, guided week by week.</p>
+      </article>
+      <article class="feature-card reveal" data-i="2">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5L17.5 17.5"/><path d="M21 21L3 3"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M9 9l6 6"/></svg>
+        </div>
+        <h3>Trainer Mode</h3>
+        <p>Pick a body part, log sets and reps, watch quick tutorials. Build strength with a clear plan, not guesswork.</p>
+      </article>
+      <article class="feature-card reveal" data-i="3">
+        <div class="icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        </div>
+        <h3>Progress Tracking</h3>
+        <p>Daily pain scores, session history, and milestone tracking — visualize the trend, not just today's workout.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INJURY PROGRAMS ============ -->
+<section id="rehab">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Rehab Mode</div>
+      <h2 class="section-title">Injury Recovery Programs</h2>
+      <p class="section-sub">Each program walks you through four phases with clinician-informed protocols and daily check-ins.</p>
+    </div>
+    <div class="injury-grid" id="injury-grid">
+      <article class="injury-card reveal" data-i="1">
+        <span class="injury-emoji">🦵</span>
+        <div class="injury-head"><h3>ACL Tear</h3><span class="duration-badge">4–6 month program</span></div>
+        <p>Complete anterior cruciate ligament tear recovery program.</p>
+        <div class="injury-meta"><span class="phases">4 phases</span><span class="arrow">→</span></div>
+      </article>
+      <article class="injury-card reveal" data-i="2">
+        <span class="injury-emoji">🦴</span>
+        <div class="injury-head"><h3>Knee Replacement</h3><span class="duration-badge">3–4 month program</span></div>
+        <p>Total or partial knee replacement post-surgical recovery.</p>
+        <div class="injury-meta"><span class="phases">4 phases</span><span class="arrow">→</span></div>
+      </article>
+      <article class="injury-card reveal" data-i="3">
+        <span class="injury-emoji">🙋</span>
+        <div class="injury-head"><h3>Shoulder Surgery</h3><span class="duration-badge">3–5 month program</span></div>
+        <p>Rotator cuff repair or shoulder reconstruction recovery.</p>
+        <div class="injury-meta"><span class="phases">4 phases</span><span class="arrow">→</span></div>
+      </article>
+      <article class="injury-card reveal" data-i="4">
+        <span class="injury-emoji">🧠</span>
+        <div class="injury-head"><h3>Spinal Surgery</h3><span class="duration-badge">2–4 month program</span></div>
+        <p>Lumbar or cervical spinal surgery rehabilitation.</p>
+        <div class="injury-meta"><span class="phases">4 phases</span><span class="arrow">→</span></div>
+      </article>
+      <article class="injury-card reveal" data-i="5">
+        <span class="injury-emoji">🦶</span>
+        <div class="injury-head"><h3>Ankle Sprain</h3><span class="duration-badge">4–8 week program</span></div>
+        <p>Grade I, II, or III ankle sprain recovery protocol.</p>
+        <div class="injury-meta"><span class="phases">4 phases</span><span class="arrow">→</span></div>
+      </article>
+      <article class="injury-card reveal" data-i="6">
+        <span class="injury-emoji">💫</span>
+        <div class="injury-head"><h3>Rotator Cuff</h3><span class="duration-badge">3–6 month program</span></div>
+        <p>Rotator cuff tear or repair rehabilitation program.</p>
+        <div class="injury-meta"><span class="phases">4 phases</span><span class="arrow">→</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRAINER PROGRAMS ============ -->
+<section id="train">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Trainer Mode</div>
+      <h2 class="section-title">Train by Muscle Group</h2>
+      <p class="section-sub">Pick a body part and get a focused session — with exercise tutorials, set logging, and rest timers.</p>
+    </div>
+    <div class="muscle-grid" id="muscle-grid">
+      <div class="muscle-tile reveal" data-i="1" onclick="location.href='/app.html?mode=trainer&bodypart=chest'"><span class="muscle-emoji">💪</span><h3>Chest</h3><div class="count" id="count-chest">4 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="2" onclick="location.href='/app.html?mode=trainer&bodypart=back'"><span class="muscle-emoji">🏗️</span><h3>Back</h3><div class="count" id="count-back">3 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="3" onclick="location.href='/app.html?mode=trainer&bodypart=legs'"><span class="muscle-emoji">🦵</span><h3>Legs</h3><div class="count" id="count-legs">4 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="4" onclick="location.href='/app.html?mode=trainer&bodypart=shoulders'"><span class="muscle-emoji">🙌</span><h3>Shoulders</h3><div class="count" id="count-shoulders">3 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="5" onclick="location.href='/app.html?mode=trainer&bodypart=arms'"><span class="muscle-emoji">💪</span><h3>Arms</h3><div class="count" id="count-arms">4 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="6" onclick="location.href='/app.html?mode=trainer&bodypart=core'"><span class="muscle-emoji">🧱</span><h3>Core</h3><div class="count" id="count-core">3 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="7" onclick="location.href='/app.html?mode=trainer&bodypart=glutes'"><span class="muscle-emoji">🍑</span><h3>Glutes</h3><div class="count" id="count-glutes">2 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="8" onclick="location.href='/app.html?mode=trainer&bodypart=calves'"><span class="muscle-emoji">🦶</span><h3>Calves</h3><div class="count" id="count-calves">2 exercises</div></div>
+      <div class="muscle-tile reveal" data-i="8" onclick="location.href='/app.html?mode=trainer&bodypart=warmup'"><span class="muscle-emoji">⭐</span><h3>Warm-up</h3><div class="count" id="count-warmup">4 routines</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="progress" class="testimonials-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Stories</div>
+      <h2 class="section-title">Trusted by people in recovery</h2>
+      <p class="section-sub">From post-op patients to weekend athletes — real progress, tracked over months.</p>
+    </div>
+    <div class="testimonial-grid">
+      <article class="testimonial-card reveal" data-i="1">
+        <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+        <blockquote>"After my ACL surgery I had no idea where to start. The phase-based program gave me a roadmap I could actually follow — and I felt safer doing every exercise."</blockquote>
+        <div class="testimonial-author">
+          <div class="avatar">JM</div>
+          <div><span class="name">Jordan M.</span><span class="role">Recovering athlete · 8 months in</span></div>
+        </div>
+      </article>
+      <article class="testimonial-card reveal" data-i="2">
+        <div class="stars">★★★★★</div>
+        <blockquote>"Tracking pain scores daily was the unlock for me. I could see the trend even on the bad days, and my PT loved the session history."</blockquote>
+        <div class="testimonial-author">
+          <div class="avatar">PS</div>
+          <div><span class="name">Priya S.</span><span class="role">Post knee replacement</span></div>
+        </div>
+      </article>
+      <article class="testimonial-card reveal" data-i="3">
+        <div class="stars">★★★★★</div>
+        <blockquote>"I use Trainer Mode three times a week. The tutorials are short and clear — no fluff, no ads, just the lift and how to do it right."</blockquote>
+        <div class="testimonial-author">
+          <div class="avatar">AT</div>
+          <div><span class="name">Alex T.</span><span class="role">General population lifter</span></div>
+        </div>
+      </article>
+      <article class="testimonial-card reveal" data-i="4">
+        <div class="stars">★★★★★</div>
+        <blockquote>"The rotator cuff program got me back to overhead pressing without pain. Each phase felt earned — not rushed, not held back."</blockquote>
+        <div class="testimonial-author">
+          <div class="avatar">RG</div>
+          <div><span class="name">Robin G.</span><span class="role">Post rotator cuff repair</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-left reveal">
+        <div class="section-tag">Get in touch</div>
+        <h2>Have questions? We're here.</h2>
+        <p class="lead">Tell us about your recovery goals or training needs. Our team responds within one business day.</p>
+        <ul class="feature-list">
+          <li><span class="ico">💬</span><div><span class="ft-title">Quick Response</span><span class="ft-desc">Average reply time under 24 hours, every business day.</span></div></li>
+          <li><span class="ico">🩺</span><div><span class="ft-title">Clinical Feedback</span><span class="ft-desc">Our protocols are reviewed by physical therapists and sports physicians.</span></div></li>
+          <li><span class="ico">🤝</span><div><span class="ft-title">Partnerships</span><span class="ft-desc">Working with a clinic or gym? We offer tailored team accounts.</span></div></li>
+        </ul>
+      </div>
+      <form class="contact-card reveal" data-i="2" id="contact-form" novalidate>
+        <div class="form-success" id="form-success">Thanks — your message is on its way. We'll be in touch soon.</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" type="text" placeholder="Your full name" required />
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" type="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-subject">Subject</label>
+          <input id="f-subject" type="text" placeholder="What's this about?" required />
+        </div>
+        <div class="field">
+          <label for="f-msg">Message</label>
+          <textarea id="f-msg" placeholder="Tell us a bit more…" required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Send Message →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container footer-inner">
+    <div class="logo">Recover<span class="x">X</span></div>
+    <ul class="footer-links">
+      <li><a href="#rehab">Rehab</a></li>
+      <li><a href="#train">Train</a></li>
+      <li><a href="#progress">Progress</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">Terms</a></li>
+    </ul>
+    <div class="copyright">© 2026 RecoverX. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ---------- Scroll progress + navbar blur ----------
+  const navbar = document.getElementById('navbar');
+  const progress = document.getElementById('scroll-progress');
+
+  function onScroll() {
+    const y = window.scrollY || window.pageYOffset;
+    if (y > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+
+    const doc = document.documentElement;
+    const h = (doc.scrollHeight - doc.clientHeight) || 1;
+    const pct = Math.min(100, Math.max(0, (y / h) * 100));
+    progress.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---------- Reveal on scroll ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -60px 0px', threshold: 0.05 });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('visible'));
+  }
+
+  // ---------- Stat counter ----------
+  const counters = document.querySelectorAll('[data-count]');
+  function animateCount(el) {
+    const target = parseInt(el.dataset.count, 10) || 0;
+    const suffix = el.dataset.suffix || '';
+    const duration = 1400;
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(eased * target);
+      el.textContent = val + (t === 1 ? suffix : '');
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  if ('IntersectionObserver' in window) {
+    const countObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          animateCount(e.target);
+          countObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach((c) => countObs.observe(c));
+  } else {
+    counters.forEach(animateCount);
+  }
+
+  // ---------- Injury card hover spotlight ----------
+  document.querySelectorAll('.injury-card').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const mx = ((e.clientX - r.left) / r.width) * 100;
+      const my = ((e.clientY - r.top) / r.height) * 100;
+      card.style.setProperty('--mx', mx + '%');
+      card.style.setProperty('--my', my + '%');
+    });
+  });
+
+  // ---------- Contact form → real API ----------
+  const form = document.getElementById('contact-form');
+  const success = document.getElementById('form-success');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = form.querySelector('#f-name').value.trim();
+      const email = form.querySelector('#f-email').value.trim();
+      const subject = form.querySelector('#f-subject').value.trim();
+      const msg = form.querySelector('#f-msg').value.trim();
+      const btn = form.querySelector('.submit-btn');
+
+      if (!name || !email || !subject || !msg) {
+        success.textContent = 'Please fill in every field before sending.';
+        success.style.color = '#ff8a64';
+        success.style.background = 'rgba(255,107,53,0.10)';
+        success.style.borderColor = 'rgba(255,107,53,0.25)';
+        success.classList.add('show');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, subject, message: msg })
+        });
+        const data = await res.json();
+        if (data.success) {
+          success.textContent = "Thanks " + name.split(' ')[0] + " — your message is on its way. We'll be in touch soon.";
+          success.style.color = '';
+          success.style.background = '';
+          success.style.borderColor = '';
+          success.classList.add('show');
+          form.reset();
+        } else {
+          throw new Error(data.error || 'Server error');
+        }
+      } catch {
+        success.textContent = 'Something went wrong. Please try again.';
+        success.style.color = '#ff8a64';
+        success.style.background = 'rgba(255,107,53,0.10)';
+        success.style.borderColor = 'rgba(255,107,53,0.25)';
+        success.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Message →';
+      }
+    });
+  }
+
+  // ---------- Load live data from API ----------
+  // Injury cards → clickable links
+  document.querySelectorAll('#injury-grid .injury-card').forEach((card, i) => {
+    const ids = ['acl','knee','shoulder','spine','ankle','rotator'];
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+      location.href = '/app.html?mode=rehab&injury=' + ids[i];
+    });
+  });
+
+  // Muscle tile counts from API
+  fetch('/api/exercises').then(r => r.json()).then(data => {
+    Object.entries(data).forEach(([part, exs]) => {
+      const el = document.getElementById('count-' + part);
+      if (el) el.textContent = exs.length + (part === 'warmup' ? ' routines' : ' exercises');
+    });
+  }).catch(() => {});  // silently keep static fallback counts
+
+  // ---------- Mobile nav toggle (simple) ----------
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const open = links.style.display === 'flex';
+      links.style.display = open ? 'none' : 'flex';
+      if (!open) {
+        links.style.position = 'absolute';
+        links.style.top = '64px';
+        links.style.right = '24px';
+        links.style.flexDirection = 'column';
+        links.style.background = 'rgba(10,10,15,0.96)';
+        links.style.padding = '16px 22px';
+        links.style.border = '1px solid var(--border)';
+        links.style.borderRadius = '14px';
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(node -e \"require\\('better-sqlite3'\\)\")",
+      "Bash(node backend/server.js)",
+      "Bash(curl -s http://localhost:3000/health)",
+      "Bash(npm rebuild *)",
+      "Bash(curl -s http://localhost:3000/api/injuries)",
+      "Bash(node -e \"const d=require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\);const a=JSON.parse\\(d\\);console.log\\('Count:',a.length,a.map\\(x=>x.id\\)\\)\")",
+      "Bash(curl -s http://localhost:3000/api/injuries/acl)",
+      "Bash(node -e \"const d=require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\);const a=JSON.parse\\(d\\);console.log\\('Phases:',a.phases.length,'First phase exercises:',a.phases[0].exercises.length\\)\")",
+      "Bash(curl -s \"http://localhost:3000/api/exercises?bodypart=legs\")",
+      "Bash(node -e \"const d=require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\);const a=JSON.parse\\(d\\);console.log\\('Count:',a.length,a.map\\(x=>x.name\\)\\)\")",
+      "Bash(curl -s -X POST http://localhost:3000/api/progress -H \"Content-Type: application/json\" -d '{\"session_type\":\"rehab\",\"exercises_completed\":3,\"pain_score\":4}')",
+      "Bash(curl -s -X POST http://localhost:3000/api/contact -H \"Content-Type: application/json\" -d '{\"name\":\"Test\",\"email\":\"test@test.com\",\"subject\":\"Hello\",\"message\":\"Test message\"}')",
+      "Bash(pkill -f \"node backend/server.js\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(len\\(d\\), 'injuries:', [x['id'] for x in d]\\)\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('phases:', len\\(d['phases']\\), [p['label'] for p in d['phases']]\\)\")",
+      "Bash(curl -s http://localhost:3000/api/exercises)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('groups:', list\\(d.keys\\(\\)\\), 'counts:', {k:len\\(v\\) for k,v in d.items\\(\\)}\\)\")",
+      "Bash(curl -s -X POST http://localhost:3000/api/progress -H \"Content-Type: application/json\" -d '{\"session_type\":\"trainer\",\"exercises_completed\":4,\"body_parts\":[\"chest\",\"back\"]}')",
+      "Bash(curl -s -X POST http://localhost:3000/api/contact -H \"Content-Type: application/json\" -d '{\"name\":\"Test User\",\"email\":\"test@example.com\",\"subject\":\"Test\",\"message\":\"Hello RecoverX\"}')",
+      "Bash(curl -s http://localhost:3000/)",
+      "Bash(cp \"C:\\\\Users\\\\keshr\\\\Downloads\\\\RecoverX Landing \\(2\\).html\" \"C:\\\\Users\\\\keshr\\\\RehabX\\\\frontend\\\\index.html\")",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ]
+  }
+}

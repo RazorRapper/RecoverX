@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecoverX App</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR OVERLAY (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <a href="/">Recover<span>X</span></a>
+      <small>Rehab &amp; Training App</small>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item active" data-screen="home" href="#">
+          <span class="nav-icon">🏠</span> Home
+        </a>
+        <a class="nav-item" data-screen="progress" href="#">
+          <span class="nav-icon">📈</span> Progress
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Rehab</div>
+        <a class="nav-item" data-screen="rehab" href="#">
+          <span class="nav-icon">🦵</span> Injury Programs
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Trainer</div>
+        <a class="nav-item" data-screen="trainer" href="#">
+          <span class="nav-icon">🏋️</span> Workout Builder
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">More</div>
+        <a class="nav-item" href="/">
+          <span class="nav-icon">🏠</span> Landing Page
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <span id="topbarDate" style="font-size:0.82rem;color:#888"></span>
+      </div>
+    </div>
+
+    <div class="page">
+
+      <!-- HOME SCREEN -->
+      <div class="screen active" id="screen-home">
+        <div class="home-greeting">
+          <h1>Welcome to RecoverX</h1>
+          <p>Choose a mode to get started with your session today.</p>
+        </div>
+        <div class="grid-2" style="margin-bottom:24px">
+          <a class="mode-card" data-screen="rehab" href="#">
+            <div class="mode-icon">🦵</div>
+            <h3>Rehab Mode</h3>
+            <p>Phase-based injury recovery programs with step-by-step exercise tutorials and pain tracking.</p>
+            <span class="mode-badge badge-green">6 Injury Programs</span>
+          </a>
+          <a class="mode-card" data-screen="trainer" href="#">
+            <div class="mode-icon">🏋️</div>
+            <h3>Trainer Mode</h3>
+            <p>Build a custom workout by body part, log your sets and reps, and use the built-in rest timer.</p>
+            <span class="mode-badge badge-orange">9 Muscle Groups</span>
+          </a>
+        </div>
+        <div id="recentLogs" style="margin-top:8px"></div>
+      </div>
+
+      <!-- REHAB SCREEN -->
+      <div class="screen" id="screen-rehab">
+        <div class="page-header">
+          <h2>Injury Recovery Programs</h2>
+          <p>Select your injury to begin your structured recovery program</p>
+        </div>
+        <div class="injury-grid" id="injuryGrid">
+          <div style="padding:20px;color:#888">Loading programs...</div>
+        </div>
+      </div>
+
+      <!-- INJURY DETAIL SCREEN -->
+      <div class="screen" id="screen-injury">
+        <button class="back-btn" data-screen="rehab">← Back to Programs</button>
+        <div id="injuryDetail"></div>
+      </div>
+
+      <!-- TRAINER SCREEN -->
+      <div class="screen" id="screen-trainer">
+        <div class="page-header">
+          <h2>Workout Builder</h2>
+          <p>Select one or more muscle groups to build your workout</p>
+        </div>
+        <div class="bp-grid" id="bpGrid"></div>
+        <div class="trainer-controls">
+          <button class="start-workout-btn" id="startWorkoutBtn" disabled>Start Workout →</button>
+          <span class="selection-info" id="selectionInfo">Select at least one muscle group</span>
+        </div>
+      </div>
+
+      <!-- WORKOUT SCREEN -->
+      <div class="screen" id="screen-workout">
+        <button class="back-btn" data-screen="trainer">← Back to Builder</button>
+        <div class="workout-header">
+          <div>
+            <div class="workout-title" id="workoutTitle">Today's Workout</div>
+            <div class="workout-meta" id="workoutMeta"></div>
+          </div>
+        </div>
+
+        <!-- REST TIMER -->
+        <div class="timer-widget">
+          <div>
+            <div class="timer-label">Rest Timer</div>
+            <div class="timer-display" id="timerDisplay">01:30</div>
+          </div>
+          <div>
+            <div class="timer-label">&nbsp;</div>
+            <div class="timer-btns">
+              <button class="timer-btn active" id="timerStartBtn">Start</button>
+              <button class="timer-btn" id="timerResetBtn">Reset</button>
+              <button class="timer-btn" id="timer60Btn">60s</button>
+              <button class="timer-btn" id="timer90Btn">90s</button>
+              <button class="timer-btn" id="timer120Btn">120s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="workout-exercises" id="workoutExercises"></div>
+        <button class="complete-workout-btn" id="completeWorkoutBtn">Complete Workout ✓</button>
+      </div>
+
+      <!-- PROGRESS SCREEN -->
+      <div class="screen" id="screen-progress">
+        <div class="page-header">
+          <h2>Progress Tracker</h2>
+          <p>Your training history and milestones</p>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card accent"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Sessions</div></div>
+          <div class="stat-card"><div class="stat-num" id="statRehab">0</div><div class="stat-label">Rehab Sessions</div></div>
+          <div class="stat-card"><div class="stat-num" id="statTrainer">0</div><div class="stat-label">Trainer Sessions</div></div>
+          <div class="stat-card"><div class="stat-num" id="statExercises">0</div><div class="stat-label">Exercises Completed</div></div>
+        </div>
+        <div class="card" style="margin-bottom:24px">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">Session History</h3>
+          <div class="log-list" id="logList">
+            <div style="color:#888;font-size:0.9rem;padding:12px 0">No sessions logged yet. Complete a workout to see your progress here.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE TUTORIAL MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title-area">
+        <div class="modal-emoji" id="modalEmoji"></div>
+        <div class="modal-name" id="modalName"></div>
+        <div class="modal-muscle" id="modalMuscle"></div>
+        <div class="modal-badges" id="modalBadges"></div>
+      </div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-steps-title">Step-by-Step Instructions</div>
+      <ol class="steps-list" id="modalSteps"></ol>
+      <div class="modal-video-note">
+        <span>🎬</span>
+        <span>Video tutorial coming soon — bookmark this exercise to be notified when videos launch.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WORKOUT COMPLETE OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">Workout Complete!</div>
+    <div class="success-sub" id="successSub">Great session. Keep it up!</div>
+    <button class="success-btn" id="successBtn">Back to Home</button>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

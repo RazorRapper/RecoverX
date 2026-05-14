@@ -1,0 +1,7 @@
+node_modules/
+.env
+recoverx.db
+recoverx.db-shm
+recoverx.db-wal
+*.db-shm
+*.db-wal
